@@ -1,0 +1,15 @@
+.DS_Store
+.venv/
+__pycache__/
+build/
+firmware/
+*.bin
+*.elf
+*.map
+*.log
+*.rgb565
+serial*.txt
+SHA256SUMS
+testTaps
+checkbay
+.env*

@@ -1,0 +1,253 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pocket Reef · 珊瑚浅湾</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101418;color:#f1f6f7;font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;--mint:#7de7cc;--muted:#9daeb5;--line:#30383e}main{max-width:1030px;margin:auto;padding:0 26px 24px}header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}header{height:82px}header b{font-size:21px;letter-spacing:-.7px}header span{border-left:1px solid #465057;padding-left:14px;font-weight:500}small,footer,.note{color:var(--muted);font-size:12px}small i,#dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mint);margin-right:6px}.layout{display:grid;grid-template-columns:1.42fr 1fr;gap:20px;align-items:start}article,aside{background:#1a2025;border:1px solid var(--line);border-radius:20px;padding:20px}article{padding:16px}canvas{image-rendering:pixelated;vertical-align:middle}#tank{display:block;width:100%;background:black;cursor:crosshair;touch-action:manipulation;border-radius:10px}#stage{position:relative}#stage:fullscreen{display:grid;place-items:center;background:black}#stage:fullscreen canvas{width:min(100vw,100vh)}#stage:fullscreen #wide{position:fixed;right:20px;top:20px}button,select{color:inherit;background:#272f35;border:1px solid #374149;border-radius:10px;padding:10px 13px;font:inherit;cursor:pointer;transition:.15s}button:hover{border-color:var(--mint);filter:brightness(1.1)}button:active{transform:translateY(1px)}button:focus-visible{outline:2px solid var(--mint)}#wide{position:absolute;right:10px;top:10px;padding:7px;background:#182125bb;line-height:0}.actions{display:flex;gap:10px;margin-top:15px}.actions button{flex:1;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 4px}.actions button:first-child{background:var(--mint);color:#12342e;border-color:transparent}svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}h2{font-size:16px;margin:0}#reset{border:none;background:none;color:var(--mint);font-size:13px;padding:4px}#creatures{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 12px}#creatures button{padding:9px 0;font-size:12px;position:relative;opacity:.52;background:#191f23}#creatures button[aria-pressed=true]{border-color:#486a64;background:#223632;opacity:1}#creatures canvas{display:block;width:68px;margin:0 auto 6px}#creatures button:after{content:"";position:absolute;top:7px;right:7px;background:#525d62;border-radius:50%;width:5px;height:5px}#creatures button[aria-pressed=true]:after{background:var(--mint)}section{margin-top:19px;padding-top:18px;border-top:1px solid var(--line)}section .row{margin-top:16px}output,.mono{font:12px Menlo,monospace;color:var(--mint)}input[type=range]{width:100%;margin:10px 0 0;accent-color:var(--mint);height:5px;cursor:pointer}select{padding:6px 12px;font-size:13px}input[type=checkbox]{appearance:none;width:36px;height:21px;background:#49545b;border-radius:20px;cursor:pointer;margin:0;padding:3px}input[type=checkbox]:before{content:'';display:block;width:15px;height:15px;border-radius:100%;background:#fff}input:checked{background:var(--mint)}input:checked:before{transform:translateX(15px);background:#102624}.status{margin:0 2px 14px;font-size:13px}.status .mono{color:var(--muted)}footer{padding:17px 2px;line-height:1.6}#save{color:var(--mint);background:none;padding:0;border:none;font-size:12px;white-space:nowrap}#mark{width:44px}.note{line-height:1.6}
+@media(max-width:760px){.layout{grid-template-columns:1fr;gap:14px}main{max-width:570px;padding:0 12px 20px}header{height:66px}header span{display:none}article{padding:12px}footer{flex-wrap:wrap}.actions button{font-size:13px}#creatures canvas{width:64px}}
+#creatures em{display:block;font:11px Menlo,monospace;color:#9dd8cb;margin-top:5px}#creatures button.won{border-color:#ffd564;background:#423720}#creatures .won em{color:#ffdf78}#creatures button{touch-action:manipulation}#feed{touch-action:manipulation}#creatures{grid-template-columns:1fr 1fr;gap:10px}#creatures canvas{width:85px;margin:0 auto 4px}#creatures button{padding:9px 0;font-weight:600}#creatures button[aria-pressed=true]{background:#192931;border-color:#385461}#creatures button.won{box-shadow:inset 0 0 0 2px #ffda69}#creatures em{margin-top:4px}#creatures button[aria-pressed=false]{filter:grayscale(.85)}</style>
+<main><header><div class="row"><canvas id="mark" width="44" height="26"></canvas><b>Pocket Reef</b><span>珊瑚浅湾</span></div><small><i></i>本地模拟</small></header>
+<div class="layout"><article><div class="row status"><div><i id="dot"></i><span id="state" aria-live="polite">自由游动</span></div><span class="mono">LCD &nbsp; 240 × 240</span></div>
+<div id="stage"><canvas width="240" height="240" id="tank" aria-label="点击随机投一颗"></canvas><button id="wide" aria-label="切换全屏" title="切换全屏"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button></div>
+<div class="actions"><button id="feed"><svg viewBox="0 0 24 24"><path d="M4 15q8 10 16 0M5 15h14"/><circle cx="8" cy="8" r="1.3"/><circle cx="15" cy="4" r="1.3"/><circle cx="14" cy="11" r="1"/></svg>敲击投喂</button><button id="shake"><svg viewBox="0 0 24 24"><path d="M2 9v6m3-9v12M22 9v6m-3-9v12"/><rect x="8" y="4" width="8" height="16" rx="2"/></svg>模拟摇晃</button><button id="pause">Ⅱ　暂停</button></div></article>
+<aside><div class="row"><h2>珊瑚浅湾</h2><button id="reset">恢复默认</button></div><div id="creatures"></div><div class="note">每点一次投一颗，落点随机。四条鱼中谁先咬到就归谁。</div>
+<section><h2>游动参数</h2>
+<label class="row" for="speed">游动速度<output id="v"></output></label><input id="speed" type="range" min="0.25" max="2.5" step=".05">
+<label class="row" for="size">鱼的大小<output id="z"></output></label><input id="size" type="range" min=".55" max="1.45" step=".05">
+</section>
+<section><h2>水下环境</h2>
+<label class="row">背景<select id="bg"><option value="black">纯黑 · 棱镜</option><option value="sea">深海蓝</option><option value="jade">海藻绿</option></select></label>
+<label class="row">上升气泡<input type="checkbox" id="bubbles"></label>
+<label class="row">海底珊瑚<input type="checkbox" id="plants"></label>
+<label class="row">水平镜像<input type="checkbox" id="mirror"></label>
+</section></aside></div>
+<footer><span id="hint">设置保存在此浏览器中，不会写入开发板。</span><button id="save">下载当前画面 ↓</button></footer></main>
+<script>
+const reefSprites=[[42,22,[0,594995,16777215,1320820,2381503,3244788,7260927,10418687,1507313,16761938,13427711,5667783],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,8,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,8,4,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,4,4,4,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,8,4,4,4,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,8,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,4,4,4,4,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,5,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,8,4,4,4,4,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,5,5,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,6,6,6,4,4,4,4,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,5,3,3,0,0,0,0,0,0,0,0,0,0,0,6,6,6,6,5,5,5,6,6,6,6,4,4,0,0,0,0,0,0,0,0,0,0,0,0,0,8,5,5,3,0,0,0,0,0,0,0,0,0,6,6,6,5,5,5,5,5,5,5,5,5,5,5,6,6,6,6,0,0,0,0,0,0,0,0,0,0,8,5,5,5,3,0,0,0,0,0,4,6,2,6,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,6,8,8,8,0,0,0,0,0,5,8,5,5,3,0,0,0,0,0,6,6,2,1,9,5,5,5,3,5,3,5,5,5,5,5,5,5,5,5,5,5,5,5,5,6,6,4,4,0,0,5,8,5,5,5,3,0,0,0,0,5,5,5,5,1,1,5,5,3,5,3,5,5,5,5,5,4,4,8,8,8,8,8,5,5,5,5,5,6,6,5,4,4,5,5,5,3,0,0,0,0,4,3,3,3,5,5,5,5,5,3,5,3,5,5,4,4,4,4,4,4,4,4,4,4,8,8,8,8,8,8,4,4,4,4,5,5,5,3,0,0,0,0,0,10,1,1,10,10,10,10,1,1,5,5,4,3,8,3,3,3,3,3,4,4,4,4,4,4,10,10,4,4,4,4,4,4,4,5,5,5,3,0,0,0,0,0,4,10,1,1,1,1,10,10,10,10,10,10,3,8,5,5,5,3,10,10,10,10,10,10,4,0,0,0,0,0,0,0,3,3,5,5,3,0,0,0,0,0,0,4,10,10,10,2,2,2,2,2,2,2,3,3,8,5,5,5,3,10,10,4,3,0,0,0,0,0,0,0,0,0,0,0,3,3,5,3,0,0,0,0,0,0,0,0,10,10,10,10,10,10,10,10,10,3,5,8,5,5,3,4,0,0,3,3,0,0,0,0,0,0,0,0,0,0,0,0,3,5,0,0,0,0,0,0,0,0,0,0,0,4,4,4,4,10,4,4,3,5,8,5,5,3,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,3,8,8,5,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,3,5,8,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[29,18,[0,2102567,16776689,9709336,14762002,16739601,16754459,16767093,11855871,4792379],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,5,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,5,5,5,5,5,5,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,5,1,1,2,2,2,5,5,5,5,5,0,0,0,0,0,0,0,0,0,0,0,0,1,2,2,1,5,5,6,6,1,2,2,2,1,1,1,5,5,1,0,0,1,1,1,0,0,0,0,0,0,1,2,2,1,6,6,5,5,1,2,2,2,6,6,1,1,1,5,0,1,1,5,1,1,0,0,0,1,5,6,1,2,2,1,5,5,5,5,1,2,2,2,5,6,6,1,2,2,1,5,5,5,1,0,0,1,6,2,5,1,2,2,1,5,5,5,5,1,2,2,2,5,5,5,1,2,2,1,5,5,5,5,1,0,6,2,1,1,1,2,2,1,5,5,5,1,1,2,2,2,5,5,5,1,2,2,1,5,5,5,5,1,5,5,5,1,1,1,2,2,6,6,6,6,1,1,2,2,2,5,5,5,1,2,2,1,1,5,5,5,1,5,5,5,5,1,2,2,1,1,1,6,6,1,2,1,5,5,5,5,1,8,8,1,5,1,5,5,5,1,3,3,3,5,1,2,2,1,5,1,1,6,1,2,1,5,4,4,4,1,8,8,1,1,1,5,5,5,1,0,1,4,4,1,2,2,1,4,1,1,1,1,2,1,4,4,4,4,5,5,1,1,1,5,5,5,1,0,0,0,0,1,1,8,8,1,4,4,4,4,1,8,8,1,5,5,5,1,1,0,0,1,1,5,1,1,0,0,0,0,0,1,8,8,1,1,1,5,4,1,8,8,1,1,1,1,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,4,4,4,4,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,4,4,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0]],[34,25,[0,594985,16777215,2176347,6654895,13823996,16775332,16770631,16761619,16159506,13458708,16775562,4844274],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,9,9,0,0,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,9,9,9,0,9,9,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,9,9,6,9,9,9,9,0,0,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,9,9,6,6,7,6,6,9,9,9,9,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,9,9,6,7,7,7,7,7,6,6,7,9,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,9,6,6,2,8,7,7,7,7,7,7,6,7,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,2,7,7,7,11,7,7,8,8,7,6,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,1,1,2,11,11,11,11,11,11,7,8,8,7,6,9,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,1,3,3,3,2,11,11,11,11,11,11,11,11,11,7,8,7,7,9,0,0,4,4,6,0,0,0,0,0,0,0,0,0,6,2,3,3,1,2,11,11,11,11,11,11,11,7,7,7,7,8,7,9,4,4,8,6,6,4,0,0,0,0,0,0,0,6,1,1,1,1,2,11,7,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,6,6,4,0,0,0,0,0,3,3,6,6,1,6,2,2,7,7,7,7,6,6,6,9,7,7,7,7,8,8,8,8,8,8,6,6,4,0,0,0,0,3,3,3,5,6,6,5,5,2,7,6,6,6,9,9,9,7,7,7,7,7,7,8,8,8,8,8,6,6,4,2,2,2,2,2,2,2,2,5,5,5,5,5,2,7,9,9,9,9,9,7,7,7,7,7,7,8,8,8,8,8,6,6,4,5,4,4,4,4,4,4,4,5,5,5,5,5,2,7,9,9,9,9,7,7,6,6,6,7,8,8,8,8,8,8,6,6,4,0,0,0,0,0,0,0,0,4,4,4,5,5,5,2,7,9,7,7,7,6,6,1,6,6,8,8,4,4,4,8,6,6,4,0,0,0,0,0,0,0,0,0,8,8,6,7,7,2,7,7,7,7,7,6,1,1,1,6,6,9,0,0,4,4,4,6,0,0,0,0,0,0,0,0,0,0,0,0,8,6,8,7,7,7,7,7,7,6,6,1,6,6,9,9,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,6,8,8,8,8,8,8,8,8,6,6,6,9,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,6,8,8,8,8,8,8,6,6,6,9,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,8,8,7,6,6,6,9,9,9,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,6,8,9,7,9,9,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,8,0,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[35,16,[0,1183286,16777215,1189212,2180496,3308499,5617402,6750189,10022655,13368319,15794175,7567841,16746954],[0,0,0,0,0,0,0,0,0,0,0,0,7,0,0,0,0,0,0,0,0,0,7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7,0,0,0,0,0,0,0,0,0,7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,7,7,3,3,3,3,3,3,3,7,7,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,4,5,7,2,4,4,4,3,4,4,4,2,7,5,4,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,4,7,7,2,1,1,3,3,3,3,3,2,1,1,7,7,4,4,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,7,7,7,7,7,3,1,1,3,3,3,3,3,3,1,1,7,7,7,7,7,3,3,0,0,0,0,0,0,0,0,3,7,7,7,7,5,5,5,5,3,3,8,3,3,3,3,3,8,3,3,5,5,5,5,7,7,7,7,3,0,0,0,3,7,7,7,5,5,5,5,5,5,8,3,3,3,3,3,3,3,3,3,3,3,3,3,8,5,5,5,5,5,5,7,7,7,3,0,3,4,4,4,4,4,8,5,5,5,5,3,3,3,3,3,3,3,3,3,3,3,5,5,5,5,8,4,4,4,4,4,3,0,0,0,3,3,4,4,4,4,4,4,4,5,8,3,3,3,8,3,8,3,3,3,8,5,4,4,4,4,4,4,4,3,3,0,0,0,0,0,3,3,4,4,4,4,4,4,4,4,3,3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,3,3,0,0,0,0,0,0,0,0,0,3,3,4,4,4,4,4,4,3,3,3,3,3,3,3,4,4,4,4,4,4,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,4,4,4,4,4,3,3,3,3,3,4,4,4,4,4,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,4,4,4,3,3,3,4,4,4,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,3,3,3,3,3,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[35,16,[0,1183286,16777215,1189212,2180496,3308499,5617402,6750189,10022655,13368319,15794175,7567841,16746954],[0,0,0,0,0,0,0,0,0,0,0,0,9,0,0,0,0,0,0,0,0,0,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,9,0,0,0,0,0,0,0,0,0,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,9,9,3,3,3,3,3,3,3,9,9,8,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,8,10,9,9,8,8,8,8,8,8,8,9,9,10,8,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,8,9,9,9,9,1,10,10,10,10,10,1,9,9,9,9,8,8,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,9,9,9,9,9,10,10,10,3,10,10,10,3,10,10,10,9,9,9,9,9,3,3,0,0,0,0,0,0,0,0,3,9,9,9,9,10,10,10,10,10,10,10,10,3,3,3,10,10,10,10,10,10,10,10,9,9,9,9,3,0,0,0,3,9,9,9,10,10,10,10,10,10,10,10,10,6,6,10,10,10,10,10,6,6,10,10,10,10,10,10,10,10,10,9,9,9,3,0,3,8,8,8,8,8,10,10,10,10,10,10,10,10,6,10,10,10,6,10,10,10,10,10,10,10,10,8,8,8,8,8,3,0,0,0,3,3,8,8,8,8,8,8,8,10,10,6,6,10,10,10,10,10,6,6,10,10,8,8,8,8,8,8,8,3,3,0,0,0,0,0,3,3,8,8,8,8,8,8,8,8,10,10,6,10,10,10,6,10,10,8,8,8,8,8,8,8,8,3,3,0,0,0,0,0,0,0,0,0,3,3,8,8,8,8,8,6,6,10,10,10,10,10,6,6,8,8,8,8,8,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,8,8,8,8,8,6,10,10,10,6,8,8,8,8,8,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,8,8,8,8,10,8,8,8,8,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,3,3,8,3,3,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]]];
+function paint(g,id,x,y,dir,t){
+ const [w,h,pal,data]=reefSprites[id];
+ const colors=pal.map(c=>'#'+c.toString(16).padStart(6,'0'));
+ for(let u=0;u<w;u++){
+  const f=u/w,wave=id<4?Math.round(Math.sin(t*5+id-f*3)*f*f*3):0;
+  for(let v=0;v<h;v++){
+   const c=data[v*w+u];if(!c)continue;
+   const dx=0;
+   const dy=id>=3?Math.round(Math.pow(Math.abs(u-17)/17,1.55)*Math.sin(3.8*t+v*.18)*(id===4?2:6)):wave;
+   g.fillStyle=colors[c];g.fillRect(Math.trunc(x)+2*(dir>0?w-1-u:u)+dx,Math.trunc(y)+2*v+dy,2,2);
+  }
+ }
+}
+const $=id=>document.getElementById(id), canvas=$('tank'),g=canvas.getContext('2d');
+const defaults=()=>({speed:1.95,size:.70,plants:true,bubbles:true,mirror:false,bg:'black',visible:Array(4).fill(true)});
+let cfg=defaults(),time=0,pellets=[],lastX=-100,flash=null,winner="",shock=0,paused=false,fish;
+try{Object.assign(cfg,JSON.parse(localStorage.getItem('reef-coral-v2')))}catch{}
+function save(){try{localStorage.setItem('reef-coral-v2',JSON.stringify(cfg))}catch{$('hint').textContent='当前浏览器无法保存设置。'}}
+function start(){
+ fish=[[65,50,1,19],[167,101,-1,15],[73,152,1,12],[127,214,1,16]].map(([x,y,d,s],i)=>({x,y,d,s,home:y,vy:0,wins:0,bite:0,id:i}));
+ time=shock=0;pellets=[];lastX=-100;flash=null;winner="";pause(false);score()
+}
+function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
+const sin=Math.sin,clamp=(x,l,h)=>Math.min(h,Math.max(l,x));
+const sand=[[34,236,1,1],[33,237,1,1],[18,238,1,2],[15,238,2,1],[11,237,1,1],[17,236,1,1],[38,238,1,1],[26,237,1,0],[27,236,1,1],[16,239,1,1],[19,236,2,0],[16,238,2,1],[16,237,2,1],[20,239,1,1],[6,239,2,1],[15,237,1,0],[33,238,2,0],[22,239,2,1],[19,237,1,3],[29,238,1,0],[24,237,2,1],[12,237,2,1],[32,238,1,0],[23,237,1,1],[34,236,1,1],[27,236,1,2],[17,237,1,0],[24,236,1,1],[17,236,1,1],[18,236,2,1],[24,239,1,0],[6,238,1,3],[21,239,2,1],[30,236,2,1],[32,236,2,1],[28,238,2,2],[24,236,1,0],[23,236,1,1],[13,239,2,0],[32,236,1,1],[49,239,1,0],[56,237,1,3],[52,238,1,3],[52,239,2,0],[52,238,1,2],[54,239,1,1],[50,238,2,1],[57,238,1,1],[41,238,1,3],[45,239,1,1],[49,237,1,1],[44,239,1,1],[62,238,1,3],[47,238,1,1],[45,238,1,0],[50,238,1,1],[130,237,1,0],[125,237,1,1],[93,237,1,1],[101,239,1,2],[96,238,1,3],[104,237,2,0],[120,239,1,0],[102,238,1,1],[126,239,1,1],[111,237,1,0],[110,237,1,0],[115,239,1,1],[117,238,2,0],[122,239,1,1],[101,238,1,0],[101,238,2,3],[113,239,1,0],[122,238,1,2],[125,239,2,0],[101,238,1,3],[120,237,1,0],[121,237,1,1],[110,237,1,1],[123,238,1,0],[108,238,2,1],[94,237,1,1],[167,239,1,0],[177,237,1,0],[172,238,1,1],[171,238,1,1],[180,238,1,0],[173,238,1,2],[185,238,1,3],[179,238,1,2],[176,237,2,1],[178,238,1,2],[181,239,1,3],[173,238,1,0],[181,238,1,2],[177,236,1,0],[185,239,2,3],[221,239,1,1],[219,238,1,1],[231,239,1,3],[212,238,1,2],[218,237,1,3],[215,236,1,3],[209,237,1,1],[224,236,1,3],[202,236,2,0],[214,238,2,0],[228,238,2,2],[221,238,1,0],[234,238,2,1],[209,238,1,1],[222,238,2,2],[213,237,2,1],[226,239,2,3],[204,235,1,0],[228,238,1,2],[214,237,2,1],[225,238,1,3],[212,239,1,1],[209,237,2,1],[225,236,1,0],[238,238,2,1],[211,236,1,0],[209,239,1,2],[213,238,1,1],[233,238,1,1],[204,238,1,2],[230,235,1,1],[221,238,1,3],[204,239,1,2],[234,238,1,1],[216,235,1,0],[215,239,1,1],[230,238,1,1],[232,236,1,1],[212,237,1,0],[220,236,2,1],[230,239,2,2],[227,239,2,1],[215,239,2,3],[213,235,1,1],[210,239,2,1]];
+function water(){
+ if(cfg.bg==='black')g.fillStyle='#000';else{
+ let grad=g.createLinearGradient(0,0,0,240);grad.addColorStop(0,cfg.bg==='sea'?'#104775':'#0b544d');grad.addColorStop(1,'#020716');g.fillStyle=grad}
+ g.fillRect(0,0,240,240);
+ if(cfg.plants){
+  for(let k=0;k<2;k++){
+   const x=k?218:19,d=k?-1:1;
+   const branch=(a,b,c,e,r,color)=>{
+    let len=Math.max(Math.abs(c-a),Math.abs(e-b));
+    for(let j=0;j<=len;j++)rect(x+d*(a+(c-a)*j/len)-r,236-(b+(e-b)*j/len)-r,2*r+1,2*r+1,color)
+   };
+   for(let [a,b,c,e,r] of [[0,0,1,10,2],[1,10,-2,18,1],[-2,18,-2,24,1],[0,6,-7,11,1],[-7,11,-7,15,1],[0,9,6,14,1],[6,14,6,20,1],[6,14,11,16,1],[11,16,11,18,1],[-2,17,-5,20,1]]){
+    branch(a,b,c,e,r,k?'#793a80':'#9c304a');branch(a,b,c,e,0,k?'#d075ce':'#ff7861');
+    if(e>14)rect(x+d*c-1,235-e,2,2,k?'#efade2':'#ffb990')
+   }
+   for(let j=0;j<6;j++)rect(x-11+j*4,233+j%3,6,4,j%2?'#193454':'#225377')
+  }
+ }
+ for(const [x,y,w,i] of sand)rect(x,y,w,1,['#5c4c45','#977350','#bd986a','#ead6a5'][i]);
+ if(cfg.bubbles)for(let i=0;i<8;i++){
+ let x=(i*87+13)%232+4*sin(.9*time+i),y=238-(time*(9+i%5)+i*53)%240,r=1+i*7%4;
+ for(let a=0;a<6.28;a+=.2)rect(x+r*sin(a),y+r*Math.cos(a),1,1,'#145bb5');
+ rect(x-r+1,y-r+1,r>=3?2:1,r>=3?2:1,'#4fcbff')}
+}
+const names=['赛博小鲨鱼','小丑鱼','黄长嘴蝶鱼','魔鬼鱼'];
+function score(){
+ [...$('creatures').children].slice(0,4).forEach((b,i)=>{
+ b.querySelector('em').textContent=fish[i].wins+' 颗';
+ b.classList.toggle('won',!!fish[i].bite)
+ })
+}
+function feed(){
+ pause(false);shock=0;
+ // Keep consecutive drops apart, even when tapping rapidly.
+ const choices=[];
+ for(let n=12;n<=228;n++)if(Math.abs(n-lastX)>=32)choices.push(n);
+ const x=choices[Math.floor(Math.random()*choices.length)];
+ lastX=x;
+ pellets.push({x,y:2,age:0,speed:17+Math.random()*5,wait:fish.slice(0,4).map(()=>1.05+Math.random()*.50)});
+ draw()
+}
+function mouth(f){
+ if(f.id===3)return {x:f.x,y:f.y-5*cfg.size};
+ return {x:f.x+f.d*(reefSprites[f.id][0]-1)*cfg.size,
+ y:f.y+3*sin(time*1.35+f.id)+[4,1,4,0][f.id]*cfg.size}
+}
+function pursue(f,dt){
+ const i=f.id,w=reefSprites[i][0]*cfg.size;
+ let goal=null,best=Infinity;
+ for(const p of pellets){
+  if(p.age<p.wait[i]||p.y>195)continue;
+  for(const d of [-1,1]){
+   const x=p.x-d*(w-cfg.size),y=p.y-[4,1,4,0][i]*cfg.size-3*sin(time*1.35+i);
+   const edge=Math.max(0,w-x,x+w-240);
+   const cost=Math.hypot(x-f.x,y-f.y)+edge*3+(d===f.d?0:12)-(p===f.goal?22:0);
+   if(cost<best){best=cost;goal={x,y,d,p}}
+  }
+ }
+ if(!goal)return false;
+ f.goal=goal.p;f.d=goal.d;
+ const dx=goal.x-f.x,dy=goal.y-f.y;
+ const speed=[74,77,68,65][i]*Math.sqrt(cfg.speed);
+ const k=Math.min(1,dt*speed/Math.max(.01,Math.hypot(dx,dy)));
+ f.x+=dx*k;f.y=Math.max(reefSprites[i][1]*cfg.size+3,f.y+dy*k);f.vy=0;
+ return true
+}
+function resolveBites(){
+ // Resolve all contenders after movement, so array order cannot award a pellet.
+ const contacts=[];
+ for(const f of fish){
+  if(!cfg.visible[f.id]||f.bite)continue;
+  const m=mouth(f);
+  for(const p of pellets){
+   if(p.age<1.3)continue;
+   const dist=Math.hypot(m.x-p.x,m.y-p.y);
+   if(dist<=2.5+2*cfg.size)contacts.push({p,f,dist,tie:Math.random()})
+  }
+ }
+ contacts.sort((a,b)=>a.dist-b.dist||a.tie-b.tie);
+ for(const {p,f} of contacts){
+  if(p.eaten||f.bite)continue;
+  p.eaten=true;f.bite=.85;f.wins++;f.d*=-1;f.goal=null;
+  winner=names[f.id];flash={x:p.x,y:p.y,life:.85};score()
+ }
+ pellets=pellets.filter(p=>!p.eaten&&p.y<235)
+}
+function moveRay(f,dt){
+ const margin=36*cfg.size, floor=237-21*cfg.size;
+ if(f.clock===undefined){f.clock=0;f.phase='底游';f.flip=0;f.turn=1}
+ if(shock){f.clock=0;f.phase='底游'}
+ f.clock+=dt;
+ let tx=f.x,ty=floor;
+ const snack=pellets.filter(p=>p.y>(f.flip>.2?58:125)&&p.y<225).sort((a,b)=>b.y-a.y)[0];
+ if(snack&&!f.bite){
+  f.clock=0;f.phase='觅食';tx=snack.x;ty=snack.y+5*cfg.size;
+ }else if(f.clock<6){
+  f.phase='底游';
+  tx=f.x+f.d*(f.s*cfg.speed+shock*22)*dt;
+  if(tx<margin||tx>240-margin){f.d=tx<margin?1:-1;tx=clamp(tx,margin,240-margin)}
+  ty+=2*sin(time*2)
+ }else{
+  if(f.anchor==null){f.anchor=clamp(f.x,margin,240-margin);f.top=148+Math.random()*25}
+  tx=f.anchor;
+  if(f.clock<8.6){f.phase='上浮';ty=f.top;tx+=9*sin((f.clock-6)*1.2)}
+  else if(f.clock<12.8){f.phase='贴壁';ty=f.top+sin(time*2)}
+  else {f.phase='下潜';ty=floor}
+ }
+ if(f.clock>=15.6){f.clock=0;f.d=f.x>120?-1:1;f.phase='底游'}
+ if(f.clock<6)f.anchor=null;
+ f.flip=clamp(f.flip+dt*(f.phase==='贴壁'||f.phase==='上浮'&&f.clock>7.9?2:-2),0,1);
+ f.x=clamp(f.x+clamp(tx-f.x,-84*dt,84*dt),Math.min(margin,28),240-Math.min(margin,28));
+ f.y+=clamp(ty-f.y,-54*dt,54*dt);
+ f.y=Math.min(f.y,floor+2);
+}
+function drawRay(f){
+ let a=f.flip||0,scale=cfg.size;
+ g.save();g.translate(Math.round(f.x),Math.round(f.y));
+ g.scale(scale,scale);
+ const stretch=.68+a*.4;
+ for(let n=0;n<24;n++){
+  let x=-f.d*n*(1-a)*.95+sin(time*3+n*.22)*n*.18;
+  rect(x,8*stretch+n*(.44+a*.55),n<9?2:1,2,n>20?'#6adbd7':'#467db9')
+ }
+ g.scale(1,stretch*(1-.58*sin(a*Math.PI)));
+ paint(g,a>.5?4:3,-35,-16,1,time);g.restore()
+}
+function move(dt){
+ time+=dt;shock=Math.max(0,shock-dt);
+ if(flash){flash.life-=dt;if(flash.life<=0){flash=null;score()}}
+ for(const p of pellets){p.age+=dt;p.y+=dt*p.speed}
+ for(let f of fish){
+ let i=f.id;
+ if(f.bite){f.bite=Math.max(0,f.bite-dt);if(!f.bite)score()}
+ if(!cfg.visible[i])continue;
+ let [w,h]=reefSprites[i];w*=cfg.size;h*=cfg.size;
+ if(i===3){moveRay(f,dt);continue}
+ if(i<3&&!f.bite&&pellets.length&&pursue(f,dt))continue;
+ f.goal=null;
+ let vx=f.d*f.s*cfg.speed;
+ let target=100+54*Math.cos(time*.26+[3.14,1.57,0][i])+9*sin(time*.7+i);
+ if(shock){vx=f.d*(f.s*cfg.speed+110*(shock/2.1)**2);target+=(i%2?1:-1)*shock*26}
+ if(f.bite)vx+=f.d*35*f.bite;
+ for(let o of fish){
+ if(f===o||!cfg.visible[o.id])continue;
+ if(o.id===3){
+  if(o.clock>5.2 && o.clock<14 && Math.abs(o.x-f.x)<w+45*cfg.size){
+   target=Math.min(target,(o.top||148)-h-24*cfg.size);
+  }
+  continue;
+ }
+ let dx=Math.abs(f.x-o.x),dy=f.y-o.y,dist=h+reefSprites[o.id][1]*cfg.size+5;
+ if(dx<w+reefSprites[o.id][0]*cfg.size+7&&Math.abs(dy)<dist)target+=(dy>=0?1:-1)*(dist-Math.abs(dy))*1.65
+ }
+ f.vy+=(clamp((target-f.y)*2,-58,58)-f.vy)*Math.min(1,dt*5);
+ f.x+=vx*dt;
+ if(f.x<w+2||f.x>238-w){f.d=f.x<w+2?1:-1;f.x=clamp(f.x,w+2,238-w)}
+ f.y=clamp(f.y+dt*f.vy,h+5,198-h)
+ }
+ resolveBites()
+}
+function draw(){
+ g.save();if(cfg.mirror){g.translate(240,0);g.scale(-1,1)}
+ water();
+ for(let f of fish){let i=f.id;if(!cfg.visible[i])continue;
+ if(i===3){drawRay(f);continue}
+ let [w,h]=reefSprites[i];g.save();g.translate(Math.round(f.x),Math.round(f.y+(i===5?0:3*sin(time*1.35+i))));g.scale(cfg.size,cfg.size);paint(g,i,-w,-h,i<4?f.d:-1,time);g.restore()}
+ for(const p of pellets){
+ rect(p.x-3,p.y-2,7,5,'#8b4010');rect(p.x-2,p.y-3,5,7,'#ed8125');
+ rect(p.x-2,p.y-2,4,4,'#ffca4b');rect(p.x-1,p.y-2,2,2,'#fffada')
+ }
+ g.restore();
+ if(flash){
+ let x=clamp(cfg.mirror?240-flash.x:flash.x,10,229),y=Math.max(12,flash.y-6-(.85-flash.life)*14);
+ g.fillStyle='#ffed87';g.font='bold 11px monospace';g.textAlign='center';g.fillText('+1',x,y)
+ }
+ let label=paused?'已暂停':shock?'受惊逃散':flash?winner+' 抢到一颗！':pellets.length?'抢食中 · '+pellets.length+' 颗':cfg.visible[3]&&fish[3].phase==='贴壁'?'魔鬼鱼贴壁中':'自由游动';
+ if($('state').textContent!==label)$('state').textContent=label;
+ $('dot').style.background=paused?'#93a1ad':shock?'#ff805a':(flash||pellets.length)?'#ffcb61':'var(--mint)'
+}
+function pause(p){paused=p;$('pause').textContent=p?'▶　继续':'Ⅱ　暂停'}
+$('feed').onclick=feed;
+canvas.onclick=feed;
+$('shake').onclick=()=>{pause(false);pellets=[];flash=null;shock=2.1;fish.forEach(f=>f.d=f.x<120?-1:1);draw()};
+$('pause').onclick=()=>{pause(!paused);draw()};
+$('wide').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('stage').requestFullscreen();
+$('save').onclick=()=>{let a=document.createElement('a');a.href=canvas.toDataURL();a.download='Pocket-Reef.png';a.click()};
+$('mark').width=60;$('mark').height=42;paint($('mark').getContext('2d'),1,1,3,1,0);
+names.forEach((name,i)=>{
+ let btn=document.createElement('button'),pic=document.createElement('canvas');pic.width=96;pic.height=60;
+ let [w,h]=reefSprites[i];paint(pic.getContext('2d'),i,48-w,30-h,i%2?-1:1,.4);btn.append(pic,name);if(i<4)btn.append(document.createElement('em'));
+ btn.onclick=()=>{cfg.visible[i]=!cfg.visible[i];sync();save()};$('creatures').append(btn)
+});
+let keys=['speed','size','bg','plants','bubbles','mirror'];
+function sync(){
+ for(let k of keys){let el=$(k);if(el.type==='checkbox')el.checked=cfg[k];else el.value=cfg[k]}
+ $('v').textContent=cfg.speed.toFixed(2)+' ×';$('z').textContent=Math.round(cfg.size*100)+'%';
+ [...$('creatures').children].forEach((b,i)=>b.setAttribute('aria-pressed',cfg.visible[i]));draw()
+}
+for(let k of keys)$(k).oninput=()=>{let el=$(k);cfg[k]=el.type==='checkbox'?el.checked:k==='bg'?el.value:+el.value;sync();save()};
+$('reset').onclick=()=>{cfg=defaults();start();sync();save()};
+start();sync();
+let prev=performance.now();
+function loop(now){let dt=(now-prev)/1000;if(dt>=.04){prev=now;if(!paused){const steps=Math.ceil(Math.min(.1,dt)*100);for(let j=0;j<steps;j++)move(Math.min(.1,dt)/steps);draw()}}requestAnimationFrame(loop)}
+requestAnimationFrame(loop)
+</script></html>
